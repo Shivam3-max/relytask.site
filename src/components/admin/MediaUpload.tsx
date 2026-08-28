@@ -80,9 +80,18 @@ export default function MediaUpload({
 
       {value ? (
         <div className="border border-line bg-paper-2 p-3">
-          <div className="mx-auto max-w-sm overflow-hidden bg-ink" style={{ aspectRatio: "16 / 9" }}>
+          {/* Preview in the frame the site will actually use, so what an admin
+              approves here is what a visitor sees: 9:16 for video, 16:9 stills. */}
+          <div
+            className="mx-auto overflow-hidden bg-ink"
+            style={
+              value.type === "video"
+                ? { aspectRatio: "9 / 16", maxWidth: "14rem" }
+                : { aspectRatio: "16 / 9", maxWidth: "24rem" }
+            }
+          >
             {value.type === "video" ? (
-              <video src={value.url} controls playsInline className="h-full w-full object-cover" />
+              <video src={value.url} controls playsInline className="h-full w-full object-contain" />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={value.url} alt="" className="h-full w-full object-cover" />

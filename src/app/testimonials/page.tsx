@@ -19,6 +19,10 @@ export default async function Page() {
   const videos = all.filter((t) => t.mediaType === "video");
   const featured = all.find((t) => t.featured && t.mediaUrl) ?? videos[0];
   const rest = all.filter((t) => t.id !== featured?.id);
+  // Portrait clips and text quotes want different column widths, so they get
+  // their own grids rather than being interleaved into one.
+  const restVideos = rest.filter((t) => t.mediaType === "video");
+  const restWritten = rest.filter((t) => t.mediaType !== "video");
 
   return (
     <>
@@ -65,19 +69,52 @@ export default async function Page() {
         </section>
       )}
 
-      {/* ── The rest ──────────────────────────────────────────── */}
-      <section className="pb-14 md:pb-20" style={{ paddingInline: "var(--gutter)" }}>
-        <Reveal stagger="[data-t]" className="grid gap-px bg-line md:grid-cols-2 lg:grid-cols-3">
-          {rest.map((t) => (
-            <div key={t.id} data-t>
-              <TestimonialCard item={t} />
-            </div>
-          ))}
-          {rest.length % 3 !== 0 &&
-            Array.from({ length: (3 - (rest.length % 3)) % 3 }).map((_, i) => (
-              <div key={`fill-${i}`} aria-hidden className="hidden bg-paper lg:block" />
+      {/* ── On camera: a wall of portrait clips ───────────────── */}
+      {restVideos.length > 0 && (
+        <section className="pb-12 md:pb-16" style={{ paddingInline: "var(--gutter)" }}>
+          <Reveal>
+            <p className="t-eyebrow">On camera</p>
+          </Reveal>
+          <Reveal
+            stagger="[data-v]"
+            className="mt-6 grid grid-cols-1 gap-px bg-line sm:grid-cols-2 lg:grid-cols-4"
+          >
+            {restVideos.map((t) => (
+              <div key={t.id} data-v>
+                <TestimonialCard item={t} />
+              </div>
             ))}
-        </Reveal>
+            {restVideos.length % 4 !== 0 &&
+              Array.from({ length: (4 - (restVideos.length % 4)) % 4 }).map((_, i) => (
+                <div key={`vfill-${i}`} aria-hidden className="hidden bg-paper lg:block" />
+              ))}
+          </Reveal>
+        </section>
+      )}
+
+      {/* ── In writing ────────────────────────────────────────── */}
+      <section className="pb-14 md:pb-20" style={{ paddingInline: "var(--gutter)" }}>
+        {restWritten.length > 0 && (
+          <>
+            <Reveal>
+              <p className="t-eyebrow">In writing</p>
+            </Reveal>
+            <Reveal
+              stagger="[data-t]"
+              className="mt-6 grid gap-px bg-line md:grid-cols-2 lg:grid-cols-3"
+            >
+              {restWritten.map((t) => (
+                <div key={t.id} data-t>
+                  <TestimonialCard item={t} />
+                </div>
+              ))}
+              {restWritten.length % 3 !== 0 &&
+                Array.from({ length: (3 - (restWritten.length % 3)) % 3 }).map((_, i) => (
+                  <div key={`fill-${i}`} aria-hidden className="hidden bg-paper lg:block" />
+                ))}
+            </Reveal>
+          </>
+        )}
 
         <Reveal>
           <p className="t-mono mt-8 text-mist">

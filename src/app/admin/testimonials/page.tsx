@@ -72,7 +72,7 @@ export default async function Page() {
 
           <div className="grid gap-4 sm:grid-cols-4">
             <label className="block">
-              <span className="t-mono mb-1.5 block text-ink-3">Aspect ratio</span>
+              <span className="t-mono mb-1.5 block text-ink-3">Aspect ratio (stills)</span>
               <select name="aspect" defaultValue="16/9" className={inputClass}>
                 {ASPECTS.map((a) => (
                   <option key={a} value={a}>
@@ -119,7 +119,7 @@ export default async function Page() {
                   </div>
                   <div className="grid gap-4 sm:grid-cols-4">
                     <label className="block">
-                      <span className="t-mono mb-1.5 block text-ink-3">Aspect</span>
+                      <span className="t-mono mb-1.5 block text-ink-3">Aspect (stills)</span>
                       <select name="aspect" defaultValue={t.aspect} className={inputClass}>
                         {ASPECTS.map((a) => (
                           <option key={a} value={a}>
