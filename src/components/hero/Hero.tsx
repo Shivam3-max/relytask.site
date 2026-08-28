@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
+import HeroBackdrop from "./HeroBackdrop";
 import OrbitSystem from "./OrbitSystem";
 import ServiceIndex from "./ServiceIndex";
 import { ALL_SERVICES } from "@/lib/services";
@@ -46,6 +47,8 @@ export default function Hero() {
       ref={root}
       className="relative flex min-h-[100svh] flex-col justify-between pt-[var(--nav-h)]"
     >
+      <HeroBackdrop />
+
       <div
         className="grid flex-1 items-center gap-8 py-6 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 lg:py-0"
         style={{ paddingInline: "var(--gutter)" }}
@@ -110,7 +113,7 @@ export default function Hero() {
         </div>
 
         {/* ── The engine ────────────────────────────────────── */}
-        <div className="orbit-in relative mx-auto w-full max-w-[min(64vw,22rem)] px-2 lg:max-w-[38rem] lg:px-12">
+        <div className="orbit-in relative z-10 mx-auto w-full max-w-[min(64vw,22rem)] px-2 lg:max-w-[38rem] lg:px-12">
           <OrbitSystem
             active={active}
             activePillar={activePillar}
@@ -120,7 +123,9 @@ export default function Hero() {
       </div>
 
       {/* ── Every service, visible and clickable ───────────── */}
-      <ServiceIndex active={active} activePillar={activePillar} onHover={onHover} />
+      <div className="relative z-10">
+        <ServiceIndex active={active} activePillar={activePillar} onHover={onHover} />
+      </div>
     </section>
   );
 }
