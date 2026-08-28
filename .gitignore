@@ -46,3 +46,5 @@ next-env.d.ts
 *.db-journal
 public/uploads/
 !public/uploads/.gitkeep
+.pglite/
+/src/generated/
