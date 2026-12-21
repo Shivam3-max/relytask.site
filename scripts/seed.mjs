@@ -1,7 +1,16 @@
 /**
  * Copies the case studies and testimonials written into the codebase into the
- * database, so they can be edited from the admin panel. Safe to re-run: it
- * skips anything already present by slug.
+ * database, so they can be edited from the admin panel. Safe to re-run.
+ *
+ * A row that does not exist yet is inserted in full. A row that already exists
+ * keeps its hand-written copy — summary, challenge, approach, metrics are not
+ * touched — and only gets the three fields the codebase is now the source of
+ * truth for: type, platform and imageUrl (the captured homepage shot). That
+ * way the ten entries written by hand before this script are not flattened by
+ * generated drafts, but they still pick up the new screenshots and filters.
+ *
+ * Every change is printed, with the previous value, so the deploy log is an
+ * audit trail. Nothing is ever deleted.
  *
  *   npm run seed
  */
@@ -60,7 +69,9 @@ async function ensureSchema(db) {
   await db.query(`
     CREATE TABLE IF NOT EXISTS CaseStudy (
       id VARCHAR(191) PRIMARY KEY, slug VARCHAR(191) NOT NULL UNIQUE, client VARCHAR(191) NOT NULL,
-      title VARCHAR(255) NOT NULL, category VARCHAR(60) NOT NULL, industry VARCHAR(191) NOT NULL,
+      title VARCHAR(255) NOT NULL, category VARCHAR(60) NOT NULL,
+      type VARCHAR(40) NOT NULL DEFAULT 'Website', platform VARCHAR(60),
+      industry VARCHAR(191) NOT NULL,
       year VARCHAR(10) NOT NULL, timeline VARCHAR(80) NOT NULL, liveUrl VARCHAR(400),
       summary VARCHAR(800) NOT NULL, challenge MEDIUMTEXT NOT NULL, services MEDIUMTEXT NOT NULL,
       stack MEDIUMTEXT, approach MEDIUMTEXT NOT NULL, metrics MEDIUMTEXT NOT NULL,
@@ -72,6 +83,21 @@ async function ensureSchema(db) {
       updatedAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
+  // The production table predates `type` and `platform`, and CREATE TABLE
+  // IF NOT EXISTS will not add them to a table that already exists. Mirror the
+  // additive migration in src/lib/db.ts so a first deploy can seed them.
+  for (const column of [
+    `type VARCHAR(40) NOT NULL DEFAULT 'Website' AFTER category`,
+    `platform VARCHAR(60) AFTER type`,
+  ]) {
+    try {
+      await db.query(`ALTER TABLE CaseStudy ADD COLUMN ${column}`);
+      console.log(`  schema: added ${column.split(" ")[0]}`);
+    } catch (e) {
+      if (e.code !== "ER_DUP_FIELDNAME") throw e;
+    }
+  }
+
   await db.query(`
     CREATE TABLE IF NOT EXISTS Testimonial (
       id VARCHAR(191) PRIMARY KEY, quote MEDIUMTEXT NOT NULL, name VARCHAR(191) NOT NULL,
@@ -90,21 +116,47 @@ async function main() {
   const quotes = loadModule("src/lib/content.ts", "FALLBACK_TESTIMONIALS");
 
   let added = 0;
+  let updated = 0;
   for (const [index, c] of cases.entries()) {
-    const [existing] = await db.query("SELECT id FROM CaseStudy WHERE slug = ?", [c.slug]);
-    if (existing.length) continue;
+    const [existing] = await db.query(
+      "SELECT id, type, platform, imageUrl FROM CaseStudy WHERE slug = ?",
+      [c.slug],
+    );
+
+    if (existing.length) {
+      // Already written by hand. Refresh only what the codebase now owns.
+      const row = existing[0];
+      const changes = [];
+      if (c.type && row.type !== c.type) changes.push(["type", row.type, c.type]);
+      if (c.platform && row.platform !== c.platform) changes.push(["platform", row.platform, c.platform]);
+      if (c.imageUrl && row.imageUrl !== c.imageUrl) changes.push(["imageUrl", row.imageUrl, c.imageUrl]);
+      if (!changes.length) continue;
+
+      await db.query(
+        "UPDATE CaseStudy SET type = ?, platform = ?, imageUrl = ? WHERE slug = ?",
+        [c.type ?? row.type, c.platform ?? row.platform, c.imageUrl ?? row.imageUrl, c.slug],
+      );
+      updated++;
+      for (const [field, before, after] of changes) {
+        console.log(`  ~ ${c.slug}: ${field} ${JSON.stringify(before)} -> ${JSON.stringify(after)}`);
+      }
+      continue;
+    }
+
     await db.query(
       `INSERT INTO CaseStudy
-        (id, slug, client, title, category, industry, year, timeline, liveUrl, summary, challenge, services, stack, approach, metrics, quoteText, quoteName, quoteRole, seed, imageUrl, confidential, featured, published, \`order\`)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+        (id, slug, client, title, category, type, platform, industry, year, timeline, liveUrl, summary, challenge, services, stack, approach, metrics, quoteText, quoteName, quoteRole, seed, imageUrl, confidential, featured, published, \`order\`)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       [
-        randomUUID(), c.slug, c.client, c.title, c.category, c.industry, c.year, c.timeline,
+        randomUUID(), c.slug, c.client, c.title, c.category, c.type ?? "Website", c.platform ?? null,
+        c.industry, c.year, c.timeline,
         c.liveUrl ?? null, c.summary, c.challenge, JSON.stringify(c.services ?? []),
         JSON.stringify(c.stack ?? []), JSON.stringify(c.approach ?? []), JSON.stringify(c.metrics ?? []),
         c.testimonial?.quote ?? null, c.testimonial?.name ?? null, c.testimonial?.role ?? null,
         c.seed ?? 1, c.imageUrl ?? null, c.confidential ? 1 : 0, c.featured ? 1 : 0, 1, index,
       ],
     );
+    console.log(`  + ${c.slug} (${c.type ?? "Website"})`);
     added++;
   }
 
@@ -124,9 +176,8 @@ async function main() {
   const [[{ n: quoteTotal }]] = await db.query("SELECT COUNT(*) AS n FROM Testimonial");
 
   console.log(
-    `Seeded ${added} case stud${added === 1 ? "y" : "ies"} and ${quotesAdded} testimonial${
-      quotesAdded === 1 ? "" : "s"
-    }.`,
+    `Seeded ${added} new case stud${added === 1 ? "y" : "ies"}, refreshed ${updated}, ` +
+      `and added ${quotesAdded} testimonial${quotesAdded === 1 ? "" : "s"}.`,
   );
   console.log(`Now holding ${caseTotal} case studies, ${quoteTotal} testimonials.`);
   await db.end();
