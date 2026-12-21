@@ -95,6 +95,8 @@ export async function saveCaseStudy(formData: FormData) {
     client: str(formData.get("client"), 120),
     title: str(formData.get("title"), 240),
     category: str(formData.get("category"), 40) || "Technology",
+    type: str(formData.get("type"), 40) || "Website",
+    platform: str(formData.get("platform"), 60) || null,
     industry: str(formData.get("industry"), 120),
     year: str(formData.get("year"), 10),
     timeline: str(formData.get("timeline"), 60),

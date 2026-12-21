@@ -46,6 +46,8 @@ function toCaseStudy(row: CaseStudyRow): CaseStudy {
     client: row.client,
     title: row.title,
     category: row.category as CaseStudy["category"],
+    type: (row.type as CaseStudy["type"]) || "Website",
+    platform: row.platform ?? undefined,
     industry: row.industry,
     year: row.year,
     timeline: row.timeline,

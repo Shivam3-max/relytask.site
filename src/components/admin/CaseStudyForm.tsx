@@ -1,4 +1,5 @@
 import { saveCaseStudy } from "@/app/admin/actions";
+import { PROJECT_TYPES } from "@/lib/case-studies";
 import { AdminPage, Area, Button, Card, Check, LinkButton, Text, inputClass } from "./ui";
 import MediaUpload from "./MediaUpload";
 
@@ -8,6 +9,8 @@ type Row = {
   client: string;
   title: string;
   category: string;
+  type: string;
+  platform: string | null;
   industry: string;
   year: string;
   timeline: string;
@@ -98,7 +101,26 @@ export default function CaseStudyForm({ row }: { row?: Row }) {
               placeholder="A scroll-narrative site for a turnkey property builder"
             />
           </div>
-          <div className="mt-4 grid gap-4 md:grid-cols-4">
+          <div className="mt-4 grid gap-4 md:grid-cols-3">
+            <label className="block">
+              <span className="t-mono mb-1.5 block text-ink-3">Type</span>
+              <select name="type" defaultValue={row?.type ?? "Website"} className={inputClass}>
+                {PROJECT_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+              <span className="t-mono mt-1 block text-[0.6875rem] text-ink-4">
+                Filters the IT Projects page.
+              </span>
+            </label>
+            <Text
+              name="platform"
+              label="Built on"
+              defaultValue={row?.platform ?? ""}
+              placeholder="Next.js, Shopify, WordPress"
+            />
             <label className="block">
               <span className="t-mono mb-1.5 block text-ink-3">Category</span>
               <select name="category" defaultValue={row?.category ?? "Technology"} className={inputClass}>
@@ -108,7 +130,12 @@ export default function CaseStudyForm({ row }: { row?: Row }) {
                   </option>
                 ))}
               </select>
+              <span className="t-mono mt-1 block text-[0.6875rem] text-ink-4">
+                Service line — used elsewhere on the site.
+              </span>
             </label>
+          </div>
+          <div className="mt-4 grid gap-4 md:grid-cols-3">
             <Text name="industry" label="Industry" defaultValue={row?.industry} placeholder="Real estate" />
             <Text name="year" label="Year" defaultValue={row?.year ?? "2026"} />
             <Text name="timeline" label="Timeline" defaultValue={row?.timeline} placeholder="5 weeks" />

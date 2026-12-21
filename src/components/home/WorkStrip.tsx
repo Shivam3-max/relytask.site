@@ -70,7 +70,7 @@ export default function WorkStrip({ featured }: { featured: CaseStudy[] }) {
             className="group w-[78vw] shrink-0 sm:w-[52vw] lg:w-[30rem]"
           >
             <div className="relative overflow-hidden">
-              <ProjectImage src={cs.imageUrl} seed={cs.seed} ratio="aspect-[4/3]" />
+              <ProjectImage src={cs.imageUrl} seed={cs.seed} ratio="aspect-[16/10]" label={cs.client} framed />
               <div className="absolute inset-0 bg-ink opacity-0 transition-opacity duration-500 group-hover:opacity-[0.06]" />
               {cs.confidential && (
                 <span className="t-mono absolute right-3 top-3 bg-paper/90 px-2 py-1 text-[0.5rem] text-ink-3">

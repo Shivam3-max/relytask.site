@@ -100,6 +100,8 @@ async function doInit(): Promise<void> {
         client VARCHAR(191) NOT NULL,
         title VARCHAR(255) NOT NULL,
         category VARCHAR(60) NOT NULL,
+        type VARCHAR(40) NOT NULL DEFAULT 'Website',
+        platform VARCHAR(60),
         industry VARCHAR(191) NOT NULL,
         year VARCHAR(10) NOT NULL,
         timeline VARCHAR(80) NOT NULL,
@@ -126,10 +128,22 @@ async function doInit(): Promise<void> {
     // Added after the initial CaseStudy table shipped — CREATE TABLE IF NOT
     // EXISTS above won't add it to a table that already exists, so patch it
     // in for anyone upgrading from before uploaded cover images existed.
-    try {
-      await conn.query(`ALTER TABLE CaseStudy ADD COLUMN imageUrl VARCHAR(500) AFTER seed`);
-    } catch (e) {
-      if ((e as { code?: string }).code !== "ER_DUP_FIELDNAME") throw e;
+    // Each runs on its own: a column that already exists must not stop the
+    // ones after it from being added.
+    for (const column of [
+      `imageUrl VARCHAR(500) AFTER seed`,
+      // `type` is what the IT Projects page filters on (Website, E-commerce,
+      // Shopify Store, Web App, CRM / ERP, Our product). `category` stays the
+      // service line — Marketing, Outreach, Technology, Growth Systems — so
+      // existing rows keep their meaning and need no rewrite.
+      `type VARCHAR(40) NOT NULL DEFAULT 'Website' AFTER category`,
+      `platform VARCHAR(60) AFTER type`,
+    ]) {
+      try {
+        await conn.query(`ALTER TABLE CaseStudy ADD COLUMN ${column}`);
+      } catch (e) {
+        if ((e as { code?: string }).code !== "ER_DUP_FIELDNAME") throw e;
+      }
     }
     await conn.query(`
       CREATE TABLE IF NOT EXISTS Testimonial (
@@ -285,6 +299,8 @@ interface RawCaseStudyRow {
   client: string;
   title: string;
   category: string;
+  type: string;
+  platform: string | null;
   industry: string;
   year: string;
   timeline: string;
@@ -323,6 +339,8 @@ export interface CaseStudyInput {
   client: string;
   title: string;
   category: string;
+  type: string;
+  platform: string | null;
   industry: string;
   year: string;
   timeline: string;
@@ -370,10 +388,10 @@ export async function createCaseStudy(input: CaseStudyInput): Promise<void> {
   const id = randomUUID();
   await execute(
     `INSERT INTO CaseStudy
-      (id, slug, client, title, category, industry, year, timeline, liveUrl, summary, challenge, services, stack, approach, metrics, quoteText, quoteName, quoteRole, seed, imageUrl, confidential, featured, published, \`order\`)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      (id, slug, client, title, category, type, platform, industry, year, timeline, liveUrl, summary, challenge, services, stack, approach, metrics, quoteText, quoteName, quoteRole, seed, imageUrl, confidential, featured, published, \`order\`)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     [
-      id, input.slug, input.client, input.title, input.category, input.industry, input.year,
+      id, input.slug, input.client, input.title, input.category, input.type, input.platform, input.industry, input.year,
       input.timeline, input.liveUrl, input.summary, input.challenge, input.services, input.stack,
       input.approach, input.metrics, input.quoteText, input.quoteName, input.quoteRole, input.seed,
       input.imageUrl, input.confidential ? 1 : 0, input.featured ? 1 : 0, input.published ? 1 : 0, input.order,
@@ -385,12 +403,12 @@ export async function updateCaseStudy(id: string, input: CaseStudyInput): Promis
   await ready();
   await execute(
     `UPDATE CaseStudy SET
-      slug=?, client=?, title=?, category=?, industry=?, year=?, timeline=?, liveUrl=?, summary=?, challenge=?,
+      slug=?, client=?, title=?, category=?, type=?, platform=?, industry=?, year=?, timeline=?, liveUrl=?, summary=?, challenge=?,
       services=?, stack=?, approach=?, metrics=?, quoteText=?, quoteName=?, quoteRole=?, seed=?, imageUrl=?,
       confidential=?, featured=?, published=?, \`order\`=?
      WHERE id=?`,
     [
-      input.slug, input.client, input.title, input.category, input.industry, input.year, input.timeline,
+      input.slug, input.client, input.title, input.category, input.type, input.platform, input.industry, input.year, input.timeline,
       input.liveUrl, input.summary, input.challenge, input.services, input.stack, input.approach, input.metrics,
       input.quoteText, input.quoteName, input.quoteRole, input.seed, input.imageUrl,
       input.confidential ? 1 : 0, input.featured ? 1 : 0, input.published ? 1 : 0, input.order, id,

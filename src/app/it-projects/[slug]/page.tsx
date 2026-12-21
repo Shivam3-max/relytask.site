@@ -59,7 +59,11 @@ export default async function Page({ params }: { params: Promise<Params> }) {
             <span className="text-ink-3">{c.client}</span>
           </nav>
 
-          <p className="t-mono mt-8 text-flame">{c.category}</p>
+          <p className="t-mono mt-8 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span className="text-flame">{c.type}</span>
+            {c.platform && <span className="text-mist">{c.platform}</span>}
+            {c.confidential && <span className="text-mist">Under NDA</span>}
+          </p>
           <h1 className="t-display mt-4 max-w-[13ch] text-[clamp(2.5rem,9vw,6.5rem)] text-ink">
             {c.client}
           </h1>
@@ -69,28 +73,42 @@ export default async function Page({ params }: { params: Promise<Params> }) {
         </Reveal>
 
         <Reveal className="mt-10">
-          <ProjectImage src={c.imageUrl} seed={c.seed} ratio="aspect-[21/9]" label={c.client} />
+          <ProjectImage
+            src={c.imageUrl}
+            seed={c.seed}
+            ratio="aspect-[16/10]"
+            label={c.client}
+            framed
+            priority
+            sizes="(min-width: 1024px) 70vw, 100vw"
+          />
         </Reveal>
 
         <Reveal className="mt-10 grid gap-8 border-t border-line pt-8 md:grid-cols-4">
+          {c.industry && (
+            <div>
+              <p className="t-eyebrow">Industry</p>
+              <p className="mt-2 text-[0.9375rem] text-ink-2">{c.industry}</p>
+            </div>
+          )}
+          {c.timeline && (
+            <div>
+              <p className="t-eyebrow">Timeline</p>
+              <p className="mt-2 text-[0.9375rem] text-ink-2">{c.timeline}</p>
+            </div>
+          )}
+          {c.services.length > 0 && (
+            <div>
+              <p className="t-eyebrow">Services</p>
+              <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-2">
+                {c.services.join(", ")}
+              </p>
+            </div>
+          )}
           <div>
-            <p className="t-eyebrow">Industry</p>
-            <p className="mt-2 text-[0.9375rem] text-ink-2">{c.industry}</p>
-          </div>
-          <div>
-            <p className="t-eyebrow">Timeline</p>
-            <p className="mt-2 text-[0.9375rem] text-ink-2">{c.timeline}</p>
-          </div>
-          <div>
-            <p className="t-eyebrow">Services</p>
+            <p className="t-eyebrow">{c.stack?.length ? "Stack" : "Year"}</p>
             <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-2">
-              {c.services.join(", ")}
-            </p>
-          </div>
-          <div>
-            <p className="t-eyebrow">{c.stack ? "Stack" : "Year"}</p>
-            <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-2">
-              {c.stack ? c.stack.join(", ") : c.year}
+              {c.stack?.length ? c.stack.join(", ") : c.year}
             </p>
             {c.liveUrl && (
               <a
@@ -107,6 +125,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
       </section>
 
       {/* ── Metrics ───────────────────────────────────────────── */}
+      {c.metrics.length > 0 && (
       <section
         className="border-y border-line py-12 md:py-16"
         style={{ paddingInline: "var(--gutter)" }}
@@ -120,8 +139,10 @@ export default async function Page({ params }: { params: Promise<Params> }) {
           ))}
         </Reveal>
       </section>
+      )}
 
       {/* ── Challenge ─────────────────────────────────────────── */}
+      {c.challenge?.trim() && (
       <section
         className="grid gap-10 py-14 md:grid-cols-[0.6fr_1.4fr] md:gap-16 md:py-20"
         style={{ paddingInline: "var(--gutter)" }}
@@ -135,8 +156,10 @@ export default async function Page({ params }: { params: Promise<Params> }) {
           </p>
         </Reveal>
       </section>
+      )}
 
       {/* ── Approach ──────────────────────────────────────────── */}
+      {c.approach.length > 0 && (
       <section className="bg-paper-2 py-14 md:py-20" style={{ paddingInline: "var(--gutter)" }}>
         <Reveal>
           <p className="t-eyebrow">What we did</p>
@@ -160,6 +183,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
           ))}
         </Reveal>
       </section>
+      )}
 
       {/* ── Testimonial ───────────────────────────────────────── */}
       {c.testimonial && (
