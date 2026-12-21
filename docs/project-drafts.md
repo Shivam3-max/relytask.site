@@ -259,3 +259,11 @@ Legend: 🟢 full content · 🟡 thin, needs your input · 🔒 link not public
 **What we built** Book by occasion, city and date with live slot checking · Fixed hourly packages — Quick Reel, Essential, Half Day, Full Day · Forty event types, from birthdays to corporate launches · Verified creators, no hidden charges, one free revision
 **Services** Product design, booking platform, pricing model
 **Note** Moved off the temporary `hostingersite.com` address to this subdomain, confirmed by you on 2026-12-21.
+
+### 🟢 B2B Store — `b2bstore.in`
+**Type** E-commerce · **Platform** Shopify · **Client** B2B Store
+**Summary** A wholesale-only kidswear store for retail outlets — trade prices behind a login, catalogue download, live order tracking and search by style code.
+**What they needed** Wholesale buyers need trade rates and stock visibility that must not be shown to the public.
+**What we built** Trade prices visible only after login, public catalogue stays open · Search by style code, with voice input for the shop floor · Downloadable catalogue and live order tracking · Installable as an app, with order incentives built into checkout
+**Services** Shopify theme build, trade pricing, catalogue architecture
+**Note** Local work is in `Projects/Shopify/b2bstore`. Confirmed as a client by you on 2026-12-21.

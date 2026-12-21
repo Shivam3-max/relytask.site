@@ -53,6 +53,7 @@ export const TARGETS = {
   fabrizo: "https://fabrizo-app.vercel.app",
   "brn-lifesciences": "https://brnlifesciences.com",
   femzou: "https://femzou.com",
+  "b2b-store": "https://www.b2bstore.in",
   "helbrede-nutraherbs": "https://helbredenutraherbs.com",
   // Web apps & platforms
   himbridge: "https://himbridge.com",
