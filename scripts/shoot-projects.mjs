@@ -62,6 +62,7 @@ export const TARGETS = {
   finwise: "https://finwise-swart.vercel.app",
   // Our products
   "editing-os": "https://editing-os.relytask.com",
+  shootkaro: "https://shootkaro.relytask.com",
   rely360: "https://rely360.in",
   // Websites
   candron: "https://candron.com",

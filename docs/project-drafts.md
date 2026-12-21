@@ -251,3 +251,11 @@ Legend: 🟢 full content · 🟡 thin, needs your input · 🔒 link not public
 4. **Years** — still needed per project; client names are the brand names, as you confirmed.
 5. **The 3 thin entries** (Paarth, Nama Pharma, Ayubalance) — a line each from you, or I render them in a browser for a deeper read.
 6. **Metrics** — only RELY360 and Happiness Centre publish real numbers. Any others worth quoting?
+
+### 🟢 ShootKaro — `shootkaro.relytask.com`
+**Type** Our product · **Platform** Next.js · **Client** RelyTask (own product)
+**Summary** Photographer, videographer and reel editor booking for any event across Chandigarh, Mohali, Panchkula and Zirakpur — fixed prices from ₹1,999, edited and delivered in 12 working hours.
+**What they needed** Event shoots were quoted ad hoc, so clients could not compare prices or know when their edits would arrive.
+**What we built** Book by occasion, city and date with live slot checking · Fixed hourly packages — Quick Reel, Essential, Half Day, Full Day · Forty event types, from birthdays to corporate launches · Verified creators, no hidden charges, one free revision
+**Services** Product design, booking platform, pricing model
+**Note** Moved off the temporary `hostingersite.com` address to this subdomain, confirmed by you on 2026-12-21.
