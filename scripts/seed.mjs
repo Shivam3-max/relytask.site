@@ -119,7 +119,7 @@ async function main() {
   let updated = 0;
   for (const [index, c] of cases.entries()) {
     const [existing] = await db.query(
-      "SELECT id, type, platform, imageUrl FROM CaseStudy WHERE slug = ?",
+      "SELECT id, type, platform, imageUrl, title FROM CaseStudy WHERE slug = ?",
       [c.slug],
     );
 
@@ -130,11 +130,15 @@ async function main() {
       if (c.type && row.type !== c.type) changes.push(["type", row.type, c.type]);
       if (c.platform && row.platform !== c.platform) changes.push(["platform", row.platform, c.platform]);
       if (c.imageUrl && row.imageUrl !== c.imageUrl) changes.push(["imageUrl", row.imageUrl, c.imageUrl]);
+      // Titles are written by hand in this file. The ones already in the
+      // database are mirrored here verbatim, so this is a no-op for them and
+      // only corrects the drafts that were generated from a summary.
+      if (c.title && row.title !== c.title) changes.push(["title", row.title, c.title]);
       if (!changes.length) continue;
 
       await db.query(
-        "UPDATE CaseStudy SET type = ?, platform = ?, imageUrl = ? WHERE slug = ?",
-        [c.type ?? row.type, c.platform ?? row.platform, c.imageUrl ?? row.imageUrl, c.slug],
+        "UPDATE CaseStudy SET type = ?, platform = ?, imageUrl = ?, title = ? WHERE slug = ?",
+        [c.type ?? row.type, c.platform ?? row.platform, c.imageUrl ?? row.imageUrl, c.title ?? row.title, c.slug],
       );
       updated++;
       for (const [field, before, after] of changes) {
