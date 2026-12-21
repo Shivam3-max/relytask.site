@@ -3,7 +3,9 @@ import Link from "next/link";
 import { ArrowUpRight, BadgeCheck, Gauge, Info, Lock, TrendingUp } from "lucide-react";
 import Reveal from "@/components/Reveal";
 import GrowthChart from "@/components/results/GrowthChart";
+import Showreel from "@/components/results/Showreel";
 import { RESULTS } from "@/lib/results";
+import { clipCount, clientCount } from "@/lib/showreel";
 
 export const metadata: Metadata = {
   title: "Results",
@@ -190,6 +192,19 @@ export default function ResultsPage() {
           </Reveal>
         </section>
       ) : null}
+
+      {/* ── Video work ────────────────────────────────────────── */}
+      <section className="border-t border-line py-12 md:py-16" style={{ paddingInline: "var(--gutter)" }}>
+        <Reveal>
+          <p className="t-mono text-ink-3">Work in motion</p>
+          <span className="mt-2 block h-[3px] w-11 rounded-full bg-flame" />
+          <p className="mt-5 max-w-[56ch] text-[1.0625rem] leading-relaxed text-ink-2">
+            {clipCount} cuts for {clientCount} clients — product films, factory
+            floors, drops and travel reels. Nothing plays until you press it.
+          </p>
+        </Reveal>
+        <Showreel />
+      </section>
 
       {/* ── CTA ───────────────────────────────────────────────── */}
       <section className="border-t border-line py-14 md:py-20" style={{ paddingInline: "var(--gutter)" }}>
