@@ -163,7 +163,49 @@ export default async function Page({
     count: all.filter((c) => c.type === t).length,
   })).filter((t) => t.count > 0);
 
-  const typeCount = counts.length;
+  // Drawn from the projects themselves, so the band below can never drift
+  // from what is actually on the page.
+  const typeLabels = counts.map((c) => c.type);
+
+  const platforms = Array.from(
+    new Set(
+      all
+        .flatMap((c) => (c.platform ?? "").split("+"))
+        .map((p) => p.trim())
+        .filter(Boolean),
+    ),
+  ).sort();
+
+  // Ranked by how often we have actually done the thing, so the strongest
+  // capabilities lead. Deduplicated case-insensitively, since these were
+  // written by hand across many entries.
+  const capabilities = (() => {
+    const freq = new Map<string, number>();
+    for (const c of all) {
+      for (const raw of c.services ?? []) {
+        const label = raw.trim();
+        if (!label) continue;
+        const key = label.charAt(0).toUpperCase() + label.slice(1);
+        freq.set(key, (freq.get(key) ?? 0) + 1);
+      }
+    }
+    const ranked = Array.from(freq.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([label]) => label);
+
+    // These were written per project, so near-duplicates crept in: "Booking"
+    // beside "Booking flow", "Advisory site" beside "Advisory brand site".
+    // Keep the more specific label and drop any that it already contains.
+    return ranked.filter(
+      (label) =>
+        !ranked.some(
+          (other) =>
+            other !== label &&
+            other.toLowerCase().includes(label.toLowerCase()) &&
+            other.length > label.length,
+        ),
+    );
+  })();
 
   const featured = active ? [] : shown.filter((c) => c.featured).slice(0, 3);
   const featuredSlugs = new Set(featured.map((c) => c.slug));
@@ -187,20 +229,49 @@ export default async function Page({
           </p>
         </Reveal>
 
-        <Reveal stagger="[data-stat]" className="mt-12 grid grid-cols-2 gap-y-8 border-t border-line pt-8 md:grid-cols-3">
-          {[
-            { v: String(all.length), l: "shown here, each with its live link" },
-            { v: String(typeCount), l: "kinds of build, from stores to ERP" },
-            { v: "Many more", l: "built and delivered beyond these" },
-          ].map((s) => (
-            // Centred rather than left-aligned: the three values differ wildly
-            // in width ("35" against "Many more"), so a shared left edge left
-            // the row looking lopsided.
-            <div key={s.l} data-stat className="text-center">
-              <p className="t-display text-[clamp(1.75rem,4.5vw,3rem)] text-ink">{s.v}</p>
-              <p className="t-mono mx-auto mt-2 max-w-[12rem] text-ink-3">{s.l}</p>
+        {/* Capability band. No totals on purpose: a published count is not the
+            measure of the work, and it caps how a reader sizes us up. What is
+            shown instead is range — the kinds of build, the platforms, and the
+            things we have actually done more than once. */}
+        <Reveal className="mt-12 border-t border-line pt-8">
+          <div className="text-center">
+            <p className="t-display text-[clamp(2rem,6vw,3.75rem)] text-ink">
+              Many more, <span className="grad-flame">and much bigger.</span>
+            </p>
+            <p className="t-mono mx-auto mt-3 max-w-[34ch] text-ink-3">
+              Built and delivered beyond the ones shown here
+            </p>
+          </div>
+
+          <div className="mt-12 grid gap-8 border-t border-line pt-8 sm:grid-cols-2">
+            <div>
+              <p className="t-mono text-ink-3">What we build</p>
+              <p className="mt-3 text-[1.0625rem] leading-relaxed text-ink-2">
+                {typeLabels.join(" · ")}
+              </p>
             </div>
-          ))}
+            <div>
+              <p className="t-mono text-ink-3">Built with</p>
+              <p className="mt-3 text-[1.0625rem] leading-relaxed text-ink-2">
+                {platforms.join(" · ")}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-8 border-t border-line pt-8">
+            <p className="t-mono text-ink-3">What we have shipped</p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {capabilities.slice(0, 20).map((label) => (
+                <li
+                  key={label}
+                  className="t-mono border border-line px-3 py-1.5 text-ink-2"
+                >
+                  {label}
+                </li>
+              ))}
+              <li className="t-mono px-3 py-1.5 text-ink-3">and more</li>
+            </ul>
+          </div>
         </Reveal>
       </section>
 
@@ -215,7 +286,10 @@ export default async function Page({
                 active ? "text-ink-3 hover:text-ink" : "bg-ink text-paper"
               }`}
             >
-              All <span className="opacity-60">{all.length}</span>
+              {/* No total here. The per-type counts tell a reader how big each
+                  filtered view is, which is useful; a grand total only invites
+                  them to measure the firm by what we happened to publish. */}
+              All
             </Link>
             {counts.map(({ type: t, count }) => {
               const on = active === t;
