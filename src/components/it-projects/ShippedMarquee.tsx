@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   Box, Building2, CalendarDays, Camera, Code2, Compass, FileText, Filter,
@@ -42,13 +43,20 @@ function iconFor(label: string): LucideIcon {
 }
 
 function Chip({ label, hidden }: { label: string; hidden?: boolean }) {
-  const Icon = iconFor(label);
   return (
     <span
       aria-hidden={hidden || undefined}
       className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-line bg-paper px-3.5 py-2 text-[0.8125rem] font-medium whitespace-nowrap text-ink-2"
     >
-      <Icon className="h-4 w-4 shrink-0 text-flame" strokeWidth={1.75} aria-hidden />
+      {/* createElement, not <Icon />: binding the looked-up component to a
+          capitalised local reads as declaring a component inside render, which
+          the lint rule rejects. Every icon here is a fixed module-level import,
+          so there is no identity churn to worry about either way. */}
+      {createElement(iconFor(label), {
+        className: "h-4 w-4 shrink-0 text-flame",
+        strokeWidth: 1.75,
+        "aria-hidden": true,
+      })}
       {label}
     </span>
   );
