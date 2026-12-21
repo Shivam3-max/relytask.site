@@ -10,6 +10,7 @@ import { SITE } from "@/lib/site";
 const NAV = [
   { label: "Services", href: "/services" },
   { label: "IT Projects", href: "/it-projects" },
+  { label: "Results", href: "/results" },
   { label: "Testimonials", href: "/testimonials" },
   { label: "Tools", href: "/tools" },
   { label: "About", href: "/about" },
@@ -49,7 +50,7 @@ export default function Header() {
             <Logo />
           </Link>
 
-          <nav className="hidden items-center gap-9 lg:flex">
+          <nav className="hidden items-center gap-6 lg:flex xl:gap-9">
             {NAV.map((item) => (
               <Link
                 key={item.href}
