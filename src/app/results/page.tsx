@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, BadgeCheck, Gauge, Lock, TrendingUp } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Gauge, Info, Lock, TrendingUp } from "lucide-react";
 import Reveal from "@/components/Reveal";
 import GrowthChart from "@/components/results/GrowthChart";
 import { RESULTS } from "@/lib/results";
@@ -19,7 +19,8 @@ const PROOF = [
   { Icon: BadgeCheck, title: "Verifiable", body: "Named clients link to the real site" },
 ];
 
-const [lead, ...rest] = RESULTS;
+const featured = RESULTS.filter((r) => r.featured);
+const rest = RESULTS.filter((r) => !r.featured);
 
 export default function ResultsPage() {
   return (
@@ -79,47 +80,77 @@ export default function ResultsPage() {
         </div>
       </section>
 
-      {/* ── Lead result ───────────────────────────────────────── */}
-      <section className="py-12 md:py-16" style={{ paddingInline: "var(--gutter)" }}>
-        <Reveal className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-          <div>
-            <p className="t-mono text-ink-3">{lead.client}</p>
-            <span className="mt-2 block h-[3px] w-11 rounded-full bg-flame" />
+      {/* ── Featured results ──────────────────────────────────── */}
+      {featured.map((r, i) => (
+        <section
+          key={r.slug}
+          className={i ? "border-t border-line py-12 md:py-16" : "py-12 md:py-16"}
+          style={{ paddingInline: "var(--gutter)" }}
+        >
+          <Reveal
+            className={`grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] ${
+              // Alternate the chart's side so two stacked cases do not read as
+              // one long column of the same layout.
+              i % 2 ? "lg:[&>figure]:order-first" : ""
+            }`}
+          >
+            <div>
+              <p className="t-mono text-ink-3">{r.client}</p>
+              <span className="mt-2 block h-[3px] w-11 rounded-full bg-flame" />
 
-            <p className="mt-7 font-[family-name:var(--font-display)] text-[clamp(4rem,13vw,8rem)] leading-[0.85] font-extrabold tracking-[-0.045em] text-flame">
-              {lead.value}
-            </p>
-            <p className="mt-4 max-w-[22ch] text-[1.0625rem] leading-snug font-semibold tracking-tight text-ink">
-              {lead.unit}
-            </p>
-
-            <h2 className="mt-8 max-w-[26ch] text-[clamp(1.25rem,2.6vw,1.75rem)] leading-tight font-bold tracking-tight text-ink">
-              {lead.headline}
-            </h2>
-            <p className="mt-4 max-w-[52ch] text-[0.9375rem] leading-relaxed text-ink-2">{lead.body}</p>
-
-            <ul className="mt-6 space-y-2.5">
-              {lead.proof.map((p) => (
-                <li key={p} className="flex gap-2.5 text-[0.9375rem] leading-relaxed text-ink-2">
-                  <BadgeCheck className="mt-[0.2rem] h-[1.125rem] w-[1.125rem] shrink-0 text-flame" strokeWidth={1.9} aria-hidden />
-                  {p}
-                </li>
-              ))}
-            </ul>
-
-            {lead.anonymous ? (
-              <p className="mt-7 flex items-start gap-2 text-[0.8125rem] leading-relaxed text-ink-3">
-                <Lock className="mt-[0.15rem] h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden />
-                This client is not named, and their revenue figures are not
-                published, at their discretion. Growth is shown as a multiple of
-                where the month started.
+              {r.from && r.to ? (
+                <p className="mt-7 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                  <span className="font-[family-name:var(--font-display)] text-[clamp(1.75rem,5vw,3rem)] leading-[0.9] font-extrabold tracking-[-0.04em] text-ink-3">
+                    {r.from}
+                  </span>
+                  {/* Arrow in the body font: the display face has no glyph for it. */}
+                  <span aria-hidden className="text-[clamp(1.25rem,3.5vw,2rem)] leading-none text-flame">&rarr;</span>
+                  <span className="sr-only">to</span>
+                  <span className="font-[family-name:var(--font-display)] text-[clamp(2.5rem,7.5vw,4.5rem)] leading-[0.9] font-extrabold tracking-[-0.045em] text-flame">
+                    {r.to}
+                  </span>
+                </p>
+              ) : (
+                <p className="mt-7 font-[family-name:var(--font-display)] text-[clamp(2.75rem,9vw,6rem)] leading-[0.9] font-extrabold tracking-[-0.045em] text-flame">
+                  {r.value}
+                </p>
+              )}
+              <p className="mt-4 max-w-[24ch] text-[1.0625rem] leading-snug font-semibold tracking-tight text-ink">
+                {r.unit}
               </p>
-            ) : null}
-          </div>
+              {r.caveat ? (
+                <p className="mt-3 inline-flex items-start gap-2 rounded-lg border border-line bg-paper-2 px-3 py-2 text-[0.8125rem] leading-snug text-ink-3">
+                  <Info className="mt-[0.1rem] h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden />
+                  {r.caveat}
+                </p>
+              ) : null}
 
-          <GrowthChart />
-        </Reveal>
-      </section>
+              <h2 className="mt-8 max-w-[26ch] text-[clamp(1.25rem,2.6vw,1.75rem)] leading-tight font-bold tracking-tight text-ink">
+                {r.headline}
+              </h2>
+              <p className="mt-4 max-w-[52ch] text-[0.9375rem] leading-relaxed text-ink-2">{r.body}</p>
+
+              <ul className="mt-6 space-y-2.5">
+                {r.proof.map((line) => (
+                  <li key={line} className="flex gap-2.5 text-[0.9375rem] leading-relaxed text-ink-2">
+                    <BadgeCheck className="mt-[0.2rem] h-[1.125rem] w-[1.125rem] shrink-0 text-flame" strokeWidth={1.9} aria-hidden />
+                    {line}
+                  </li>
+                ))}
+              </ul>
+
+              {r.anonymous ? (
+                <p className="mt-7 flex items-start gap-2 text-[0.8125rem] leading-relaxed text-ink-3">
+                  <Lock className="mt-[0.15rem] h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden />
+                  Named at the client&rsquo;s discretion. This one asked not to be.
+                </p>
+              ) : null}
+            </div>
+
+            {r.curve ? <GrowthChart curve={r.curve} id={r.slug} /> : null}
+          </Reveal>
+        </section>
+      ))}
 
       {/* ── Further results ───────────────────────────────────── */}
       {rest.length ? (
