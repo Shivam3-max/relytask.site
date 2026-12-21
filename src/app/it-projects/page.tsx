@@ -193,9 +193,12 @@ export default async function Page({
             { v: String(typeCount), l: "kinds of build, from stores to ERP" },
             { v: "Many more", l: "built and delivered beyond these" },
           ].map((s) => (
-            <div key={s.l} data-stat>
+            // Centred rather than left-aligned: the three values differ wildly
+            // in width ("35" against "Many more"), so a shared left edge left
+            // the row looking lopsided.
+            <div key={s.l} data-stat className="text-center">
               <p className="t-display text-[clamp(1.75rem,4.5vw,3rem)] text-ink">{s.v}</p>
-              <p className="t-mono mt-2 max-w-[12rem] text-ink-3">{s.l}</p>
+              <p className="t-mono mx-auto mt-2 max-w-[12rem] text-ink-3">{s.l}</p>
             </div>
           ))}
         </Reveal>
