@@ -5,6 +5,9 @@ import ProjectImage from "@/components/ProjectImage";
 import { getCaseStudies } from "@/lib/content";
 import { PROJECT_TYPES, hasCaseStudy, typeFromSlug, typeSlug, type CaseStudy } from "@/lib/case-studies";
 import { SITE, whatsappHref } from "@/lib/site";
+import HeroBand from "@/components/it-projects/HeroBand";
+import TechStack from "@/components/it-projects/TechStack";
+import ShippedMarquee from "@/components/it-projects/ShippedMarquee";
 
 export const metadata: Metadata = {
   title: "IT Projects",
@@ -213,66 +216,41 @@ export default async function Page({
 
   return (
     <>
-      {/* ── Hero ──────────────────────────────────────────────── */}
+      <HeroBand />
+
+      {/* ── Capability band ───────────────────────────────────── */}
       <section
-        className="pt-[calc(var(--nav-h)+3rem)] pb-10 md:pb-12"
+        className="py-12 md:py-14"
         style={{ paddingInline: "var(--gutter)" }}
       >
-        <Reveal>
-          <p className="t-eyebrow">IT projects</p>
-          <h1 className="t-display mt-5 max-w-[15ch] text-[clamp(2.5rem,8.5vw,6.5rem)] text-ink">
-            Software we built, <span className="grad-flame">and what it changed.</span>
-          </h1>
-          <p className="mt-7 max-w-[52ch] text-[1.0625rem] leading-relaxed text-ink-2">
-            Websites, stores, web apps and internal systems. Every project below
-            is live, and every one links to the real thing — not a mockup.
-          </p>
-        </Reveal>
-
-        {/* Capability band. No totals on purpose: a published count is not the
-            measure of the work, and it caps how a reader sizes us up. What is
-            shown instead is range — the kinds of build, the platforms, and the
-            things we have actually done more than once. */}
-        <Reveal className="mt-12 border-t border-line pt-8">
-          <div className="text-center">
-            <p className="t-display text-[clamp(2rem,6vw,3.75rem)] text-ink">
-              Many more, <span className="grad-flame">and much bigger.</span>
-            </p>
-            <p className="t-mono mx-auto mt-3 max-w-[34ch] text-ink-3">
-              Built and delivered beyond the ones shown here
+        <Reveal className="grid gap-9 sm:grid-cols-2">
+          <div>
+            <p className="t-mono text-ink-3">What we build</p>
+            <span className="mt-2 block h-[3px] w-11 rounded-full bg-flame" />
+            <p className="mt-4 text-[clamp(1.0625rem,2.1vw,1.375rem)] leading-snug font-semibold tracking-tight text-ink">
+              {typeLabels.join(" · ")}
             </p>
           </div>
-
-          <div className="mt-12 grid gap-8 border-t border-line pt-8 sm:grid-cols-2">
-            <div>
-              <p className="t-mono text-ink-3">What we build</p>
-              <p className="mt-3 text-[1.0625rem] leading-relaxed text-ink-2">
-                {typeLabels.join(" · ")}
-              </p>
-            </div>
-            <div>
-              <p className="t-mono text-ink-3">Built with</p>
-              <p className="mt-3 text-[1.0625rem] leading-relaxed text-ink-2">
-                {platforms.join(" · ")}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-8 border-t border-line pt-8">
-            <p className="t-mono text-ink-3">What we have shipped</p>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {capabilities.slice(0, 20).map((label) => (
-                <li
-                  key={label}
-                  className="t-mono border border-line px-3 py-1.5 text-ink-2"
-                >
-                  {label}
-                </li>
-              ))}
-              <li className="t-mono px-3 py-1.5 text-ink-3">and more</li>
-            </ul>
+          <div>
+            <p className="t-mono text-ink-3">Built with</p>
+            <span className="mt-2 block h-[3px] w-11 rounded-full bg-flame" />
+            <p className="mt-4 text-[clamp(1.0625rem,2.1vw,1.375rem)] leading-snug font-semibold tracking-tight text-ink">
+              {platforms.join(" · ")}
+            </p>
           </div>
         </Reveal>
+
+        <Reveal className="mt-10">
+          <TechStack />
+        </Reveal>
+
+        <Reveal className="mt-12">
+          <p className="t-mono text-ink-3">What we have shipped</p>
+          <span className="mt-2 block h-[3px] w-11 rounded-full bg-flame" />
+        </Reveal>
+        {/* Outside Reveal: the strips animate themselves, and wrapping them in
+            a transform that also animates makes both look jittery. */}
+        <ShippedMarquee items={capabilities} />
       </section>
 
       {/* ── Filter ────────────────────────────────────────────── */}

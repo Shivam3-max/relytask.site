@@ -201,3 +201,49 @@ body {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ── Shipped marquee ───────────────────────────────────────────
+   Three strips that drift past each other, the middle one against
+   the other two. Each track renders its chips twice and travels
+   exactly -50%, so the second copy lands where the first began and
+   the loop has no seam. CSS only: no JS, no measuring, and nothing
+   to go wrong if a frame is dropped.                             */
+.marquee {
+  overflow: hidden;
+  /* Fades the chips out at both edges rather than cutting them off. */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 0.625rem;
+  animation: marquee-left var(--marquee-duration, 64s) linear infinite;
+}
+
+.marquee-track[data-dir="right"] {
+  animation-name: marquee-right;
+}
+
+/* Reading a chip is more useful than watching it move. */
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-left {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes marquee-right {
+  from { transform: translate3d(-50%, 0, 0); }
+  to   { transform: translate3d(0, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Still scrollable by hand, just not moving on its own. */
+  .marquee { overflow-x: auto; }
+  .marquee-track { animation: none; }
+}
