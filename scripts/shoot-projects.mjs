@@ -50,7 +50,7 @@ export const TARGETS = {
   // E-commerce & stores
   "oaklen-furniture": "https://oaklenfurniture.in",
   "helbrede-healthcare": "https://helbrede.vercel.app",
-  fabrizo: "https://fabrizo-app.vercel.app",
+  fabrizo: "https://fabrizofashion.com",
   "brn-lifesciences": "https://brnlifesciences.com",
   femzou: "https://femzou.com",
   "b2b-store": "https://www.b2bstore.in",

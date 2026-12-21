@@ -119,7 +119,7 @@ async function main() {
   let updated = 0;
   for (const [index, c] of cases.entries()) {
     const [existing] = await db.query(
-      "SELECT id, type, platform, imageUrl, title FROM CaseStudy WHERE slug = ?",
+      "SELECT id, type, platform, imageUrl, title, liveUrl, summary FROM CaseStudy WHERE slug = ?",
       [c.slug],
     );
 
@@ -134,11 +134,19 @@ async function main() {
       // database are mirrored here verbatim, so this is a no-op for them and
       // only corrects the drafts that were generated from a summary.
       if (c.title && row.title !== c.title) changes.push(["title", row.title, c.title]);
+      // liveUrl and summary are written here too. Every summary already in the
+      // database is mirrored into this file verbatim, so these comparisons are
+      // no-ops for the hand-written entries and only correct generated drafts.
+      if (c.liveUrl && row.liveUrl !== c.liveUrl) changes.push(["liveUrl", row.liveUrl, c.liveUrl]);
+      if (c.summary && row.summary !== c.summary) changes.push(["summary", row.summary, c.summary]);
       if (!changes.length) continue;
 
       await db.query(
-        "UPDATE CaseStudy SET type = ?, platform = ?, imageUrl = ?, title = ? WHERE slug = ?",
-        [c.type ?? row.type, c.platform ?? row.platform, c.imageUrl ?? row.imageUrl, c.title ?? row.title, c.slug],
+        "UPDATE CaseStudy SET type = ?, platform = ?, imageUrl = ?, title = ?, liveUrl = ?, summary = ? WHERE slug = ?",
+        [
+          c.type ?? row.type, c.platform ?? row.platform, c.imageUrl ?? row.imageUrl,
+          c.title ?? row.title, c.liveUrl ?? row.liveUrl, c.summary ?? row.summary, c.slug,
+        ],
       );
       updated++;
       for (const [field, before, after] of changes) {
