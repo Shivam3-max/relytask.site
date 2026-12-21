@@ -247,3 +247,16 @@ body {
   .marquee { overflow-x: auto; }
   .marquee-track { animation: none; }
 }
+
+/* ── Reel rail ─────────────────────────────────────────────────
+   The rail scrolls horizontally and snaps. The scrollbar is hidden
+   because the arrows and the partially visible next card already
+   say it scrolls, and a bar under a row of posters reads as chrome. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
