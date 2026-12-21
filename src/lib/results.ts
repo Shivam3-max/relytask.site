@@ -71,18 +71,18 @@ export const RESULTS: Result[] = [
     },
   },
   {
-    slug: "dubai-streetwear",
+    slug: "fabrizo",
     value: "AED 11.6K",
     from: "AED 45",
     to: "AED 11.6K",
     unit: "monthly sales, four months apart",
     caveat: "December covers 1–18 only, not a full month",
-    client: "A Dubai streetwear label",
-    anonymous: true,
+    client: "Fabrizo Fashion",
     featured: true,
+    href: "/it-projects/fabrizo",
     headline: "A standing start in August, and a trading store by December",
     body:
-      "The brand was new and the storefront was not working — the experience put people off before they reached a product. We rebuilt the store around the collections people actually came for, and merchandised it properly. August was its first month live and sold almost nothing. By December it was taking orders daily.",
+      "A new streetwear label with licensed anime and Marvel ranges, printed in Dubai. The brand was new and the storefront was not working — the experience put people off before they reached a product. We rebuilt the store around the collections people actually came for, browsable by franchise, and merchandised it properly. August was its first month live and sold almost nothing. By December it was taking orders daily.",
     proof: [
       "August, its first month: AED 45 in sales across 2 orders",
       "1–18 December: AED 11.6K in sales, with sessions up to 12,416 from August's 733",

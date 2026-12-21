@@ -145,6 +145,16 @@ export default function ResultsPage() {
                   Named at the client&rsquo;s discretion. This one asked not to be.
                 </p>
               ) : null}
+
+              {r.href ? (
+                <Link
+                  href={r.href}
+                  className="mt-7 inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold text-flame transition-opacity hover:opacity-70"
+                >
+                  See the project
+                  <ArrowUpRight className="h-4 w-4" strokeWidth={2} aria-hidden />
+                </Link>
+              ) : null}
             </div>
 
             {r.curve ? <GrowthChart curve={r.curve} id={r.slug} /> : null}
