@@ -172,9 +172,19 @@ export default function ResultsPage() {
             <span className="mt-2 block h-[3px] w-11 rounded-full bg-flame" />
           </Reveal>
 
-          <Reveal stagger="[data-result]" className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <Reveal
+            stagger="[data-result]"
+            // The hairline grid is a bg-line container showing through the
+            // gaps, so it needs cells to cover it: with a single result the
+            // empty columns would paint as a grey slab.
+            className={
+              rest.length > 1
+                ? "mt-8 grid gap-px bg-line md:grid-cols-2 lg:grid-cols-3"
+                : "mt-8 grid md:grid-cols-2 lg:grid-cols-3"
+            }
+          >
             {rest.map((r) => (
-              <article key={r.slug} data-result className="flex flex-col rounded-2xl border border-line bg-paper-2/60 p-6">
+              <article key={r.slug} data-result className="flex flex-col bg-paper p-6 md:p-7">
                 <p className="font-[family-name:var(--font-display)] text-[clamp(2.25rem,5vw,3rem)] leading-none font-extrabold tracking-[-0.04em] text-flame">
                   {r.value}
                 </p>
@@ -189,6 +199,15 @@ export default function ResultsPage() {
                 ) : null}
               </article>
             ))}
+            {/* Completes a ragged last row so the hairline grid stays
+                rectangular. Only once there is a full row to be ragged
+                about: two empty cells beside a lone card read as two
+                results that failed to load. */}
+            {rest.length > 3
+              ? Array.from({ length: (3 - (rest.length % 3)) % 3 }).map((_, i) => (
+                  <div key={`filler-${i}`} className="hidden bg-paper lg:block" />
+                ))
+              : null}
           </Reveal>
         </section>
       ) : null}

@@ -25,7 +25,7 @@ export default function GrowthChart({ curve, id }: { curve: Curve; id: string })
   const fillId = `growth-fill-${id}`;
 
   return (
-    <figure className="rounded-2xl border border-line bg-paper-2/60 p-4 md:p-6">
+    <figure className="bg-paper-2 p-4 md:p-6">
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="h-auto w-full"
