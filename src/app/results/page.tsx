@@ -200,7 +200,7 @@ export default function ResultsPage() {
           <span className="mt-2 block h-[3px] w-11 rounded-full bg-flame" />
           <p className="mt-5 max-w-[56ch] text-[1.0625rem] leading-relaxed text-ink-2">
             {clipCount} cuts for {clientCount} clients — product films, factory
-            floors, drops and travel reels. Nothing plays until you press it.
+            floors, brand drops and travel. Nothing plays until you press it.
           </p>
         </Reveal>
         <Showreel />

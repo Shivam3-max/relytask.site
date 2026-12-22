@@ -13,7 +13,7 @@ export type Clip = {
   client: string;
   title: string;
   seconds: number;
-  /** 9:16 unless stated. Two of these were cut for landscape. */
+  /** 9:16 unless stated. Two of these were cut for widescreen. */
   vertical: boolean;
 };
 
