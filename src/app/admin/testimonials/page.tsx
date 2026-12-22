@@ -27,10 +27,10 @@ export default async function Page() {
   return (
     <AdminPage
       title="Testimonials"
-      sub="Shown on the home page and on /testimonials. Add a video and it becomes a video testimonial — record 16:9 and it will fill the card properly."
+      sub="Shown on the home page. Add a video and it becomes a video testimonial — record 16:9 and it will fill the card properly."
       action={
-        <LinkButton href="/testimonials" variant="ghost">
-          View page ↗
+        <LinkButton href="/" variant="ghost">
+          View home page ↗
         </LinkButton>
       }
     >

@@ -97,7 +97,6 @@ export default function Footer({ year }: { year: number }) {
           <ul className="mt-4 flex flex-col gap-2.5">
             {[
               { name: "IT Projects", href: "/it-projects" },
-              { name: "Testimonials", href: "/testimonials" },
               { name: "Tools", href: "/tools" },
               { name: "About", href: "/about" },
               { name: "Contact", href: "/contact" },

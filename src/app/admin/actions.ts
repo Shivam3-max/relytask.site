@@ -167,7 +167,6 @@ export async function saveTestimonial(formData: FormData) {
 
   revalidatePath("/admin/testimonials");
   revalidatePath("/");
-  revalidatePath("/testimonials");
 }
 
 export async function deleteTestimonial(formData: FormData) {
@@ -175,7 +174,6 @@ export async function deleteTestimonial(formData: FormData) {
   await removeTestimonial(str(formData.get("id"), 60));
   revalidatePath("/admin/testimonials");
   revalidatePath("/");
-  revalidatePath("/testimonials");
 }
 
 /* ── Rate card ────────────────────────────────────────────────── */

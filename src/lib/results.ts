@@ -2,103 +2,115 @@
  * Client results.
  *
  * Rules this file is written to, deliberately:
- *   - No invented numbers. Every figure traces to the client's own analytics.
- *   - A client is named only where they have agreed to be named.
+ *   - No invented numbers. Every figure traces to the client's own analytics,
+ *     and the screenshots are the owner's own Shopify admin, unedited apart
+ *     from the store name and avatar, which are blurred.
+ *   - Figures stay in the currency they were earned in. Dollar amounts are
+ *     approximate conversions, labelled as such, never a relabelled symbol.
  *   - Where a figure covers a part-period, the page says so next to the
  *     figure, not in a footnote.
+ *   - Annual run rate (ARR) is always the latest real month (or its daily
+ *     pace, for a part-month) times twelve, and the page states that basis
+ *     beside it. It is a pace, not a year already booked.
  */
 
-export type Curve = {
-  /** Daily values, read off the client's own analytics. Shape, not a table. */
-  points: number[];
-  /** Optional vertical marker, e.g. the day a new model went live. */
-  markerIndex?: number;
-  markerLabel?: string;
-  startLabel: string;
-  endLabel: string;
-  caption: string;
+export type Shot = {
+  src: string;
+  /** Period the screenshot covers, e.g. "September 2026". */
+  label: string;
+  /** Optional short qualifier shown beside the label, e.g. "launch month". */
+  note?: string;
 };
 
 export type Result = {
   slug: string;
+  /** The headline multiple, e.g. "42×". */
   value: string;
-  /** A before/after pair, typeset as two figures. Preferred over cramming
-   *  both into `value`, which wraps badly and loses the arrow. */
+  /** What the multiple is of. */
+  unit: string;
+  /** A before/after pair in the currency it was earned in. */
   from?: string;
   to?: string;
-  unit: string;
+  /** Approximate US-dollar reading of from/to, for readers outside India/UAE. */
+  usd?: string;
+  /** Annual run rate: latest month × 12, with its basis spelled out. */
+  arr?: { value: string; usd: string; basis: string };
+  /** How long the change took, shown as a chip. */
+  timeline?: string;
+  /** Three short figures shown as tiles under the headline. */
+  stats?: { value: string; label: string }[];
+  /** Sector tags shown above the figure. */
+  tags?: string[];
   client: string;
-  anonymous?: boolean;
   headline: string;
   body: string;
   proof: string[];
   /** Stated beside the headline figure wherever the figure is not a full period. */
   caveat?: string;
-  /** Rendered as a full block with its chart; others fall to the summary grid. */
+  /** Rendered as a full case study with screenshots; others fall to the summary grid. */
   featured?: boolean;
-  curve?: Curve;
+  before?: Shot;
+  after?: Shot;
   href?: string;
 };
 
 export const RESULTS: Result[] = [
   {
-    slug: "factory-b2b-wholesale",
-    value: "44×",
-    unit: "monthly revenue, in a single month",
-    client: "A factory-owned B2B wholesale store",
-    anonymous: true,
+    slug: "factory-b2b-distribution",
+    value: "42×",
+    unit: "monthly sales, in three months",
+    from: "₹42.6K",
+    to: "₹17.98L",
+    usd: "≈ US$500 → US$20,000 a month",
+    arr: { value: "₹2.16 Cr", usd: "≈ US$245K a year", basis: "November's ₹17.98L × 12" },
+    timeline: "3 months",
+    tags: ["B2B", "Manufacturing", "Pan-India"],
+    client: "A manufacturer's B2B trade store",
     featured: true,
-    headline: "A factory sold direct to retailers, and did a year's trade in a month",
-    body:
-      "The business manufactures its own range, but reached retailers through layers of middlemen. We put the full collection online as a trade store, so a retailer could see everything the factory makes and order it direct. The new model went live mid-month. Revenue for the month came in at forty-four times where it started.",
-    proof: [
-      "Direct-to-retailer ordering, with the complete factory collection online",
-      "8,476 sessions in the launch month, from a near-standing start",
-      "Daily traffic held between 400 and 700 for the rest of the month",
+    headline: "From middlemen to its own pan-India retailer network.",
+    stats: [
+      { value: "8.5K → 20.4K", label: "Monthly visits" },
+      { value: "+338%", label: "November vs October" },
+      { value: "Pan-India", label: "Retailers ordering direct" },
     ],
-    curve: {
-      points: [
-        28, 22, 31, 26, 34, 24, 29, 33, 27, 30,
-        432, 445, 438, 452, 441, 384, 423, 268, 140, 357,
-        486, 604, 627, 638, 612, 566, 470, 441, 701, 452,
-      ],
-      markerIndex: 10,
-      markerLabel: "New model live",
-      startLabel: "Day 1",
-      endLabel: "Day 30",
-      caption:
-        "Daily sessions across the launch month. Scale deliberately omitted — the store's own figures are its to share, not ours.",
-    },
+    body:
+      "A manufacturer reached retailers only through layers of distributors. We set up a complete online distribution network around its own trade store: the full factory range online, retailers across the country ordering direct, and the campaigns that keep new ones signing up. September was the launch month. By November, monthly sales were forty-two times higher.",
+    proof: [
+      "Retailers across India ordering straight from the factory, with no distributor in between",
+      "Sessions grew from 8,476 in September to 20,411 in November",
+      "November alone was up 338% on October",
+    ],
+    before: { src: "/results/b2b-sep.webp", label: "September 2026", note: "Launch month" },
+    after: { src: "/results/b2b-nov.webp", label: "November 2026" },
   },
   {
-    slug: "fabrizo",
-    value: "AED 11.6K",
+    slug: "dubai-streetwear",
+    value: "258×",
+    unit: "monthly sales, in four months",
     from: "AED 45",
     to: "AED 11.6K",
-    unit: "monthly sales, four months apart",
-    caveat: "December covers 1–18 only, not a full month",
-    client: "Fabrizo Fashion",
+    usd: "≈ US$12 → US$3,150",
+    arr: { value: "AED 235K", usd: "≈ US$64K a year", basis: "December's daily pace (AED 11.6K in 18 days) × 365" },
+    timeline: "4 months",
+    tags: ["D2C", "Fashion", "Dubai"],
+    caveat: "December = 1–18 Dec only",
+    client: "A Dubai streetwear store",
     featured: true,
-    href: "/it-projects/fabrizo",
-    headline: "A standing start in August, and a trading store by December",
-    body:
-      "A new streetwear label with licensed anime and Marvel ranges, printed in Dubai. The brand was new and the storefront was not working — the experience put people off before they reached a product. We rebuilt the store around the collections people actually came for, browsable by franchise, and merchandised it properly. August was its first month live and sold almost nothing. By December it was taking orders daily.",
-    proof: [
-      "August, its first month: AED 45 in sales across 2 orders",
-      "1–18 December: AED 11.6K in sales, with sessions up to 12,416 from August's 733",
-      "22 orders waiting to be fulfilled and 50+ payments to capture, mid-month",
-      "December's figures cover eighteen days, so the full month lands higher",
+    headline: "From almost no sales to daily orders.",
+    stats: [
+      { value: "733 → 12.4K", label: "Monthly visits" },
+      { value: "+115%", label: "December vs November" },
+      { value: "22", label: "Orders to ship, mid-month" },
     ],
-    curve: {
-      points: [
-        180, 165, 158, 172, 150, 186, 205, 252, 404, 712,
-        1048, 902, 815, 1146, 1402, 1510, 2912, 1020,
-      ],
-      startLabel: "1 Dec",
-      endLabel: "18 Dec",
-      caption:
-        "Daily sessions, 1–18 December. Scale deliberately omitted, and the month is not finished.",
-    },
+    body:
+      "A new streetwear label with licensed anime and Marvel ranges, printed in Dubai. The storefront was putting people off before they reached a product. We rebuilt it around the collections people actually came for, browsable by franchise, then ran the creative and ads that brought them in. August, its first month, sold almost nothing. By December it was taking orders every day.",
+    proof: [
+      "August: AED 45 in sales across 2 orders, from 733 sessions",
+      "1–18 December: AED 11.6K in sales from 12,416 sessions — 17× the traffic",
+      "Up 115% on the same days of November, with 22 orders waiting to ship",
+    ],
+    before: { src: "/results/fabrizo-aug.webp", label: "August 2026", note: "First month" },
+    after: { src: "/results/fabrizo-dec.webp", label: "1–18 Dec 2026", note: "Month to date" },
   },
   {
     slug: "shootkaro",
