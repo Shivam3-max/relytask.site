@@ -6,6 +6,7 @@ import { getCaseStudies } from "@/lib/content";
 import { PROJECT_TYPES, hasCaseStudy, typeFromSlug, typeSlug, type CaseStudy } from "@/lib/case-studies";
 import { SITE, whatsappHref } from "@/lib/site";
 import HeroBand from "@/components/it-projects/HeroBand";
+import CapabilityBand from "@/components/it-projects/CapabilityBand";
 import TechStack from "@/components/it-projects/TechStack";
 import ShippedMarquee from "@/components/it-projects/ShippedMarquee";
 
@@ -223,21 +224,8 @@ export default async function Page({
         className="py-12 md:py-14"
         style={{ paddingInline: "var(--gutter)" }}
       >
-        <Reveal className="grid gap-9 sm:grid-cols-2">
-          <div>
-            <p className="t-mono text-ink-3">What we build</p>
-            <span className="mt-2 block h-[3px] w-11 rounded-full bg-flame" />
-            <p className="mt-4 text-[clamp(1.0625rem,2.1vw,1.375rem)] leading-snug font-semibold tracking-tight text-ink">
-              {typeLabels.join(" · ")}
-            </p>
-          </div>
-          <div>
-            <p className="t-mono text-ink-3">Built with</p>
-            <span className="mt-2 block h-[3px] w-11 rounded-full bg-flame" />
-            <p className="mt-4 text-[clamp(1.0625rem,2.1vw,1.375rem)] leading-snug font-semibold tracking-tight text-ink">
-              {platforms.join(" · ")}
-            </p>
-          </div>
+        <Reveal>
+          <CapabilityBand types={typeLabels} platforms={platforms} />
         </Reveal>
 
         <Reveal className="mt-10">

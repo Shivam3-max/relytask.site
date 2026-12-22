@@ -14,6 +14,8 @@ const ICONS = {
   react: "react", nextjs: "nextdotjs", angular: "angular", vue: "vuedotjs",
   laravel: "laravel", node: "nodedotjs", php: "php", python: "python",
   shopify: "shopify", woocommerce: "woo", wordpress: "wordpress",
+  // Payments: the capability band names what the stores actually run on.
+  razorpay: "razorpay",
   flutter: "flutter", mysql: "mysql", postgresql: "postgresql",
   mongodb: "mongodb", redis: "redis",
 };
