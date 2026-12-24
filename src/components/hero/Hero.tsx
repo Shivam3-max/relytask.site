@@ -1,130 +1,108 @@
 "use client";
 
-import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { gsap } from "gsap";
-import HeroBackdrop from "./HeroBackdrop";
-import OrbitSystem from "./OrbitSystem";
-import ServiceIndex from "./ServiceIndex";
-import { ALL_SERVICES } from "@/lib/services";
+import HeroFilm from "./HeroFilm";
+import PillarBlock from "./PillarBlock";
+import { PILLARS } from "@/lib/services";
+import { CHAPTERS, motionAllowed, type ChapterId } from "@/lib/heroFilm";
+
+/**
+ * The hero is one piece: the main film (voiced, ROI first) conducts, the
+ * three pillar blocks follow. While the film is on Marketing the Marketing
+ * block lights up and plays, then Outreach, then Technology; on the opening
+ * and the results all three play together. Hovering a block takes over until the pointer
+ * leaves.
+ */
+const noSubscribe = () => () => {};
 
 export default function Hero() {
-  const [active, setActive] = useState<string | null>(null);
-  const [activePillar, setActivePillar] = useState<string | null>(null);
   const root = useRef<HTMLElement>(null);
+  const rail = useRef<HTMLDivElement>(null);
+  const touched = useRef(0);
+  const [chapter, setChapter] = useState<ChapterId>("intro");
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [inView, setInView] = useState(true);
+  const [started, setStarted] = useState(false);
 
-  const onHover = useCallback((slug: string | null, pillar: string | null) => {
-    setActive(slug);
-    setActivePillar(pillar);
+  // Client-only preference read; the server renders the poster-only state.
+  const motion = useSyncExternalStore(noSubscribe, motionAllowed, () => false);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.05 });
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      tl.to(".line-mask > span", {
-        y: 0,
-        duration: 1.05,
-        stagger: 0.075,
-      })
-        .to(
-          ".fade-up",
-          { opacity: 1, y: 0, duration: 0.85, stagger: 0.08 },
-          "-=0.6",
-        )
-        .from(
-          ".orbit-in",
-          { opacity: 0, scale: 0.9, duration: 1.3, ease: "power2.out" },
-          "-=1.1",
-        );
+      tl.from(".stage-in", { opacity: 0, duration: 0.9, ease: "power2.out", clearProps: "opacity" })
+        .from(".block-in", { opacity: 0, y: 30, duration: 0.9, stagger: 0.1, clearProps: "transform,opacity" }, "-=0.8");
     }, root);
     return () => ctx.revert();
   }, []);
 
-  const hovered = ALL_SERVICES.find((s) => s.slug === active);
+  const live: string = hovered ?? (chapter === "results" || chapter === "intro" ? "all" : chapter);
+
+  // On phones the blocks sit in a swipe row: bring the active one into view,
+  // unless the visitor swiped it themselves in the last few seconds.
+  useEffect(() => {
+    const r = rail.current;
+    if (!r || live === "all" || r.scrollWidth <= r.clientWidth + 4) return;
+    if (Date.now() - touched.current < 5000) return;
+    const i = PILLARS.findIndex((p) => p.id === live);
+    const card = r.children[i] as HTMLElement | undefined;
+    if (card) r.scrollTo({ left: card.offsetLeft - (r.clientWidth - card.clientWidth) / 2, behavior: "smooth" });
+  }, [live]);
+
+  const onChapter = useCallback((id: ChapterId) => setChapter(id), []);
+  const onStarted = useCallback(() => setStarted(true), []);
+  const film = useRef<{ seek: (t: number) => void }>(null);
+  const onSelect = useCallback((id: string) => {
+    const c = CHAPTERS.find((x) => x.id === id);
+    if (!c) return;
+    setChapter(c.id);
+    film.current?.seek(c.start);
+  }, []);
 
   return (
-    <section
-      ref={root}
-      className="relative flex min-h-[100svh] flex-col justify-between pt-[var(--nav-h)]"
-    >
-      <HeroBackdrop />
+    <section ref={root} className="relative pt-[var(--nav-h)]">
+      {/* The film carries the message; the words stay in the page for search and screen readers. */}
+      <h1 className="sr-only">We build demand. And the system that holds it.</h1>
+      <p className="sr-only">
+        RelyTask is one team for marketing, outreach and technology: content and campaigns that create
+        attention, outbound that puts you in the room, and software that catches every lead.
+      </p>
 
-      <div
-        className="grid flex-1 items-center gap-8 py-6 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 lg:py-0"
-        style={{ paddingInline: "var(--gutter)" }}
-      >
-        {/* ── Claim ─────────────────────────────────────────── */}
-        <div className="relative z-10 max-w-[41rem]">
-          <p className="t-eyebrow fade-up">
-            Mohali · Marketing × Outreach × Technology
-          </p>
-
-          <h1 className="t-display mt-4 text-[clamp(2.35rem,6.6vw,4.35rem)] text-ink">
-            <span className="line-mask">
-              <span>We build</span>
-            </span>
-            <span className="line-mask">
-              <span className="grad-flame">demand.</span>
-            </span>
-            <span className="line-mask">
-              <span>And the system</span>
-            </span>
-            <span className="line-mask">
-              <span>that holds it.</span>
-            </span>
-          </h1>
-
-          <p className="fade-up mt-6 max-w-md text-[0.9375rem] leading-relaxed text-ink-3 md:text-[1rem]">
-            Content and campaigns that create attention. Outbound that puts you in
-            the room. Software that catches every lead. One team — your delegation
-            partners.
-          </p>
-
-          <div className="fade-up mt-7 flex flex-wrap items-center gap-3">
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 text-[0.875rem] font-medium text-paper transition-colors duration-300 hover:bg-flame"
-            >
-              Start a project <span aria-hidden="true">→</span>
-            </Link>
-            <Link
-              href="/it-projects"
-              className="inline-flex items-center gap-2 rounded-full border border-line px-6 py-3.5 text-[0.875rem] font-medium text-ink-2 transition-colors duration-300 hover:border-ink"
-            >
-              See the work
-            </Link>
-          </div>
-
-          {/* live readout of the hovered node */}
-          <div className="fade-up mt-7 hidden h-8 items-center gap-3 lg:flex">
-            <span
-              className="block h-1.5 w-1.5 rounded-full transition-colors duration-300"
-              style={{
-                background: hovered ? "var(--color-flame)" : "var(--color-line)",
-              }}
-            />
-            <span className="t-mono text-ink-3">
-              {hovered ? hovered.name : "28 services · one system"}
-            </span>
-            <span className="text-[0.8125rem] text-mist">
-              {hovered ? hovered.short : ""}
-            </span>
-          </div>
-        </div>
-
-        {/* ── The engine ────────────────────────────────────── */}
-        <div className="orbit-in relative z-10 mx-auto w-full max-w-[min(64vw,22rem)] px-2 lg:max-w-[38rem] lg:px-12">
-          <OrbitSystem
-            active={active}
-            activePillar={activePillar}
-            onHover={onHover}
-          />
-        </div>
+      <div className="stage-in">
+        <HeroFilm play={motion && inView} autoload={motion} handle={film} onChapter={onChapter} onStarted={onStarted} />
       </div>
 
-      {/* ── Every service, visible and clickable ───────────── */}
-      <div className="relative z-10">
-        <ServiceIndex active={active} activePillar={activePillar} onHover={onHover} />
+      {/* ── Three pillars, in step with the film ──────────── */}
+      <div className="relative z-10 pt-6 pb-14 md:pt-8 md:pb-20">
+        <div
+          ref={rail}
+          onTouchStart={() => (touched.current = Date.now())}
+          onPointerDown={() => (touched.current = Date.now())}
+          className="scrollbar-none flex snap-x snap-mandatory gap-4 overflow-x-auto pt-2 pb-4 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible"
+          style={{ paddingInline: "var(--gutter)", scrollPaddingInline: "var(--gutter)" }}
+        >
+          {PILLARS.map((p) => (
+            <PillarBlock
+              key={p.id}
+              pillar={p}
+              active={live === "all" || live === p.id}
+              dim={live !== "all" && live !== p.id}
+              load={started}
+              inView={inView}
+              onHover={setHovered}
+              onSelect={onSelect}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -8,7 +8,6 @@ import ChromeGate from "@/components/ChromeGate";
 import { getFx } from "@/lib/settings";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import Cursor from "@/components/Cursor";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 
 // Self-hosted (not next/font/google): builds on hosts without outbound
@@ -78,7 +77,6 @@ export default async function RootLayout({
         <CurrencyProvider rates={rates}>
           <ChromeGate>
             <SmoothScroll />
-            <Cursor />
             <Header />
           </ChromeGate>
           <main>{children}</main>

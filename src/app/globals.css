@@ -98,6 +98,12 @@ body {
   transform: translateY(18px);
 }
 
+/* Hero block caption: each new service slides in. */
+@keyframes heroCaption {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
 /* ── Scroll reveal ─────────────────────────────────────────────
    Armed by JS before paint, released by IntersectionObserver. The hidden
    state only ever exists when JS is alive to undo it, so a stalled frame
